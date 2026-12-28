@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>德州练习室 · 三人无限注德州扑克</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--mint:#68ebba;--sub:#94a7ac;--edge:#29363e;--gold:#ffce78;--bg:#0c1218}
+body{margin:0;color:#edf4f5;background:radial-gradient(ellipse at 33% 35%,#11232966,transparent 64%),var(--bg);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft Yahei",sans-serif}
+button,input{font:inherit}button{color:inherit;cursor:pointer;border:0;background:none;border-radius:10px;transition:background .18s,filter .18s,transform .18s}button:hover{filter:brightness(1.14);background-color:#ffffff0c}button:active{transform:translateY(1px)}button:disabled{cursor:default;opacity:.44;filter:none}button:focus-visible{outline:2px solid var(--mint)}
+header{background:#0f161df2;border-bottom:1px solid #233039}nav,main{max-width:1260px;margin:auto;padding:0 34px}
+nav,nav div,.row,.line,h2,.seat,.bet,.pot,.tools,.steps,.face,.heroInfo,.act,.log,.brand,.lesson{display:flex;align-items:center}
+nav,.row{justify-content:space-between}nav{height:76px}.brand{font-size:21px;font-weight:750;letter-spacing:1px;gap:10px}.brand svg{width:33px;height:38px}
+.tools{gap:10px}.tools button,.line{display:flex;align-items:center;gap:8px}.tools button{padding:9px 13px;color:#dae3e6;font-size:14px}.tools button:last-child{border:1px solid #33414b;background:#19232c}
+svg{display:block;flex-shrink:0}.ico{width:19px;height:19px;vertical-align:middle;display:inline-block}
+main{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:30px;padding-top:30px;padding-bottom:24px}
+.meta{padding:0 6px;height:38px;gap:18px;font-size:14px}.meta .line{gap:14px}.sub,small{color:var(--sub)}.num{font-family:Arial,sans-serif;font-variant-numeric:tabular-nums;font-weight:650;letter-spacing:.35px}.divider{height:14px;border-left:1px solid #405059}
+.steps{gap:10px;font-size:13px;color:#81939d}.steps i{display:block;width:22px;height:1px;background:#354450}.steps b{font-weight:500}.steps .now{color:var(--mint);background:#193930;border:1px solid #2a574a;padding:3px 11px;border-radius:20px}.steps .past{color:#b2d6cc}
+.arena{position:relative;height:clamp(463px,59vh,600px);margin:10px 0 0;isolation:isolate}
+.rail{position:absolute;inset:13% 1% 12%;border-radius:999px;background:linear-gradient(#455058,#253138 25%,#18222b 83%,#39434a);border:2px solid #505a5e;box-shadow:0 5px 0 #121b22,0 8px 0 #263138,0 20px 32px #0009,inset 0 2px 3px #ffffff22,inset 0 -3px 5px #0008;z-index:-1}
+.felt{position:absolute;inset:13px;border-radius:inherit;background:radial-gradient(ellipse,#19745e,#0b5649 65%,#083f39);box-shadow:inset 0 0 23px #001f1fbd,0 0 0 2px #0c191e,0 0 0 3px #a8935b;overflow:hidden}
+.felt:before,.felt:after{content:"";position:absolute;inset:0;border-radius:inherit}
+.felt:before{opacity:.21;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
+.felt:after{inset:12px;border:1px solid #cfe6ba42}
+.opp{position:absolute;top:3%;width:174px;text-align:center;transform:translateX(-50%)}#opp1{left:25%}#opp2{left:75%}
+.seat{position:relative;justify-content:center;gap:9px;background:linear-gradient(120deg,#27343f,#182129);border:1px solid #45545e;box-shadow:0 5px 12px #0005;border-radius:32px;padding:5px 14px 5px 5px;text-align:left;font-size:14px;line-height:1.45}
+.avatar{width:48px;height:48px;border-radius:50%;overflow:hidden}.position{font-size:11px;padding:2px 6px;background:#ffffff13;border-radius:5px;color:#cbd6dc;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.stack{color:var(--gold);font-size:15px;display:flex;align-items:center;gap:6px}.coin{display:inline-block;background:repeating-conic-gradient(#ffca61 0deg 27deg,#fff4ba 27deg 45deg);width:15px;height:15px;border:1px solid #d39942;border-radius:50%;position:relative;box-shadow:0 1px #92602c;flex-shrink:0}.coin:before{content:"";position:absolute;inset:2px;border-radius:50%;background:#f6b43f;border:1px solid #bb7716}
+.fan,.board,.hand{display:flex;justify-content:center;align-items:center}
+.fan{margin-top:-2px}.fan>*:first-child{transform:rotate(-9deg)}.fan>*+*{margin-left:-9px;transform:rotate(9deg)}
+.card,.slot,.back{position:relative;width:var(--w);height:calc(var(--w)*1.4);border-radius:calc(var(--w)*.105);flex-shrink:0}
+.back{border:2px solid #afcbd9;background:repeating-linear-gradient(45deg,transparent 0 4px,#8fc1ff55 4px 5px),repeating-linear-gradient(-45deg,#224684 0 4px,#87b9ec 4px 5px);box-shadow:0 3px 7px #001c28aa,inset 0 0 0 2px #173166;display:grid;place-items:center}
+.back:after{content:"♠";color:#b7dcff;font-size:calc(var(--w)*.4);background:#1b4178;border:1px solid #89b0d7;border-radius:50%;width:57%;line-height:1.4}
+.opp .fan{--w:clamp(33px,4.8vh,44px)}.out{opacity:.52}
+.bet,.pot,.hero,.board,.status{position:absolute;transform:translate(-50%,-50%);left:50%;white-space:nowrap}
+.bet{top:29%;gap:6px;font-size:14px;text-shadow:0 1px 2px #0006}.bet.left{left:21%}.bet.right{left:79%}.bet.mine{left:calc(50% - 143px);top:77%}
+.pile{width:26px;height:16px;border-radius:50%;display:inline-block;background:repeating-conic-gradient(var(--c,#dd545a) 0deg 32deg,#fff5d6 32deg 45deg);position:relative;box-shadow:0 2px var(--c,#dc4243),0 3px #6d2828,0 5px var(--c,#dc4243),0 6px #411b1b,0 9px 5px #0005;transform:translateY(-3px)}
+.pile:after{content:"";position:absolute;inset:2px 4px;border-radius:inherit;background:var(--c,#cb3542);border:1px solid #ffffffa8}.chips{margin:0 5px 0 1px;position:relative;display:flex;align-items:end}.chips .pile:first-child{--c:#588bde}.chips .pile:nth-child(2){--c:#efaf37;margin:-7px -12px 7px}.chips .pile:last-child{top:2px}
+.pot{gap:8px;top:35%;font-size:14px;color:#d8efea}.pot b{font-size:24px;color:white}
+.board{top:51%;--w:clamp(56px,min(5.4vw,8.5vh),81px);gap:9px}
+.slot{background:#032d291f;border:1.5px dashed #bfded45c;display:grid;place-items:center;color:#c1efdd26;font-size:calc(var(--w)*.48)}
+.card{background:linear-gradient(140deg,#fff,#f5f5ef);color:#162331;box-shadow:0 4px 9px #00151055,inset 0 0 0 1px #0001;line-height:1;font-family:Arial,sans-serif;user-select:none}
+.red{color:#df374c!important}.card span{position:absolute;left:9%;top:6%;font-size:calc(var(--w)*.355);font-weight:bold;letter-spacing:-.045em;text-align:center}.card span i{display:block;font:normal calc(var(--w)*.28)/1 Georgia,serif}.card strong{position:absolute;font:normal calc(var(--w)*.79)/1 Georgia,serif;bottom:3%;right:7%}.hot{outline:3px solid var(--gold);outline-offset:1px}
+.hero{top:80%;--w:clamp(78px,10.4vh,98px)}.hero .fan>*:first-child{transform:rotate(-8deg)}.hero .fan>*+*{transform:rotate(8deg);margin-left:-6px}
+.dealer{display:inline-grid;place-items:center;background:#fffdf0;color:#182028;font:bold 15px Arial;border-radius:50%;width:29px;height:29px;box-shadow:0 2px 0 #a59e8c,0 4px 6px #0006,inset 0 0 0 2px white,inset 0 0 0 3px #c1bdaa;position:absolute;right:-39px;top:39%}
+.opp .dealer{right:-21px;top:58%}
+.heroInfo{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;gap:11px}.heroInfo .position{margin:0}.heroInfo b{font-size:16px}.heroInfo .stack{font-size:17px}
+.status{top:66%;font-size:13px;font-weight:500;color:#d8fff0;background:#023c32ad;border:1px solid #8cd4b450;border-radius:20px;padding:3px 13px}
+.panel{background:#141e27;border:1px solid var(--edge);border-radius:18px;overflow:hidden}
+.controls{padding:17px 21px 20px;margin-top:17px}.controls>.row{font-size:14px;margin-bottom:14px}.act{gap:12px}.act button,.primary{flex:1;font-weight:650;font-size:16px;min-height:50px;padding:10px 7px}
+.turn{color:var(--mint);gap:9px;font-weight:600}.turn:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px #66f3b913}
+.fold{background:#222d37;color:#f0b2b8;border:1px solid #42434d}.primary,.primary:hover{background:var(--mint);color:#102922}.raise,.raise:hover{background:var(--gold);color:#322312}
+aside{display:flex;flex-direction:column;gap:18px;min-width:0}
+h2{font-size:17px;gap:10px;margin:0}h2 svg{color:var(--mint);width:21px!important;height:21px!important}
+.coach{background:linear-gradient(145deg,#17302f,#141f28 70%);padding:21px;border-color:#2b4645}
+.toggle{width:39px;height:23px;border-radius:16px;background:#45535c;padding:3px}.toggle:before{content:"";display:block;border-radius:50%;width:17px;height:17px;background:#fff}.toggle.on,.toggle.on:hover{background:var(--mint)}.toggle.on:before{transform:translateX(16px);background:#15302c}
+.lesson{margin:22px 0 10px;color:var(--mint);font-size:13px;gap:7px}.lesson:before{content:"";width:3px;height:13px;border-radius:2px;background:currentColor}
+h3{font-size:19px;margin:0 0 9px;line-height:1.45}
+p{font-size:14px;line-height:1.85;color:#c0cfd3;margin:0 0 14px}p b{color:#eef8f9}
+.tip{background:#67e7bd0b;border:1px solid #65e8b728;border-radius:11px;padding:13px;color:#c6ddda;font-size:14px;line-height:1.75}.tip b,.accent{color:var(--mint)}
+.history{flex:1;display:flex;flex-direction:column;min-height:220px}.history>.row{padding:18px 21px;border-bottom:1px solid var(--edge)}.history button{font-size:13px;color:var(--sub);padding:5px}
+#events{flex:1;height:0;overflow:auto;scrollbar-width:thin;padding:4px 21px 15px;scrollbar-color:#33424d transparent}.log{font-size:14px;justify-content:space-between;padding:7px 0;color:#cedbdf}.log .line:before{content:"";background:var(--dot,#97d6ff);width:7px;height:7px;border-radius:50%}.log span:last-child{color:#a6b7c1}.log.me span{color:var(--mint)}.street{margin:14px 0 5px;display:flex;align-items:center;gap:12px;color:var(--sub);font-size:12px}.street:after{content:"";height:1px;background:#2a363f;flex:1}
+dialog{background:#17222c;color:inherit;border:1px solid #354550;padding:23px;border-radius:20px;width:min(94vw,500px);max-height:90dvh;overflow:auto}dialog::backdrop{background:#03080db5;backdrop-filter:blur(5px)}
+dialog>.row{margin-bottom:18px}dialog h3{font-size:16px;color:var(--mint)}dialog p:last-child{margin:0}.close{font-size:24px;color:#cbd6da;line-height:1.2}.rank{padding:9px 0;border-bottom:1px solid var(--edge);font-size:14px}.rank small{display:block}.hand{gap:4px;--w:35px}.hand .card strong,.opp .card strong{font-size:calc(var(--w)*.58)}.hand .card span,.opp .card span{font-size:calc(var(--w)*.45)}.hand .card i,.opp .card i{display:none}
+input[type=range]{width:100%;accent-color:var(--mint);margin:22px 0}input[type=number]{width:105px;border:1px solid #43545d;background:#0f1920;padding:7px;border-radius:8px;font-size:20px;text-align:center}
+.presets button{background:#263440;flex:1;padding:9px 4px}.presets{margin-bottom:18px}.wide{width:100%}.detail{font-size:14px;padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--edge)}.detail p{width:100%;margin:0}.detail .hand{--w:31px}
+@media(max-width:1080px){main,nav{padding-left:20px;padding-right:20px}main{grid-template-columns:minmax(0,1fr) 286px;gap:16px}.steps{gap:6px}.steps i{width:11px}.coach{padding:17px}.arena{max-height:530px}.meta .line{gap:9px}}
+@media(max-width:900px){main{display:block;max-width:770px;padding-top:12px}aside{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;align-items:stretch}nav{height:62px}.arena{height:475px}.history{height:310px}.lesson{margin-top:13px}}
+@media(max-width:610px){
+nav,main{padding-left:12px;padding-right:12px}.brand{font-size:17px;gap:5px}.brand svg{width:26px}.tools{gap:0}.tools button{font-size:13px;gap:4px;padding:7px}.tools button svg{width:16px}.tools button:last-child{border:none;background:transparent}.meta{font-size:12px;height:30px;gap:5px;padding:0}.meta .line{gap:6px}.steps{font-size:11px;gap:4px}.steps i{width:6px}.steps .now{padding:2px 6px}.arena{height:clamp(395px,54svh,465px);margin-top:4px}.rail{inset:11% 0 12%;border-radius:38% / 42%}.felt{inset:7px}.felt:after{inset:6px}
+.opp{width:132px;top:2%}.seat{font-size:12px;gap:5px;padding:4px 9px 4px 4px}.avatar{width:37px;height:37px}.stack{font-size:13px}.position{font-size:10px;padding:1px 4px;margin-left:4px}.opp .fan{--w:30px}.opp .dealer{right:-8px;width:23px;height:23px;font-size:12px}.bet{font-size:12px;top:30%}.bet.mine{left:18%;top:75%}.pile{width:20px;height:13px}.pot{top:35%;font-size:12px;gap:6px}.pot b{font-size:19px}.board{--w:min(14.5vw,53px);gap:5px;top:50%}.hero{--w:64px;top:80%}.status{top:65%;font-size:12px;padding:2px 10px}.heroInfo{gap:8px}.heroInfo b,.heroInfo .stack{font-size:14px}.hero .dealer{width:24px;height:24px;right:-31px;font-size:13px}
+.controls{padding:12px;margin-top:10px}.act{gap:7px}.act button{font-size:14px;min-height:44px}.controls>.row{font-size:13px;margin-bottom:10px}.panel{border-radius:14px}aside{display:flex;margin-top:12px;gap:12px}.coach{padding:15px}.coach h3{font-size:17px}.lesson{margin:10px 0 5px}.history{flex:auto}dialog{padding:16px}.hand{--w:29px}.rank{font-size:13px}
+}
+@media(max-width:370px){.tools button svg,.divider{display:none}.meta{font-size:11px}.steps i{width:2px}.hand{--w:25px}.opp{width:123px}}
+
+.arena{container-type:size}
+.opp .fan{--w:clamp(32px,8cqh,44px)}
+.bet{top:31%}
+.board{top:49.7%;--w:min(8.5vw,14cqh)}
+.status{top:63.7%;padding:2px 12px}
+.hero{--w:16.7cqh;top:79.8%}
+.opp .fan:has(.card){margin-top:3px;gap:10px}
+.opp .fan .card{transform:none}
+@media(min-width:901px) and (max-height:760px){
+nav{height:62px}main{padding-top:14px}.controls{padding:12px 18px;margin-top:10px}.arena{height:clamp(418px,60vh,455px)}.opp{top:1%}.bet{top:31.5%}.coach{padding:16px}.lesson{margin:12px 0 6px}
+}
+@media(max-width:610px){
+.board{--w:min(14vw,12cqh);top:49%}.hero{--w:15.8cqh}.opp .fan{--w:30px}.bet{top:29%}.status{top:63%}.heroInfo{bottom:-2px}
+}
+.history{position:relative}
+#events{position:absolute;inset:66px 0 0;height:auto}
+@media(max-width:760px){.bet.mine{left:16%}}
+@media(max-width:610px){.bet.mine{left:18%}}
+</style></head>
+<body>
+<header><nav><div class="brand"><svg viewBox="0 0 40 42"><path fill="#68ebba" d="M20 1C16 9 2 14 2 24c0 10 11 14 16 6 0 4-2 7-6 10h16c-4-3-6-6-6-10 5 8 16 4 16-6C38 14 24 9 20 1Z"/><path fill="#0f161d" d="M20 12q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9"/></svg>德州练习室</div>
+<div class="tools"><button onclick="ranks()"><i data-icon="cards"></i>牌型速查</button><button onclick="rules()"><i data-icon="book"></i>玩法规则</button><button onclick="resetMenu()" aria-label="重新开始" title="重新开始"><i data-icon="reset"></i><span id="resetText"></span></button></div></nav></header>
+<main><section>
+<div class="row meta"><div class="line"><b id="num"></b><span class="divider"></span><span class="sub">盲注 <b class="num" style="color:#dae3e6">5 / 10</b></span></div><div class="steps" id="steps"></div></div>
+<div class="arena"><div class="rail"><div class="felt"></div></div><div id="play"></div></div>
+<div class="panel controls" id="actions" aria-live="polite"></div>
+</section>
+<aside>
+<section class="panel coach"><div class="row"><h2><i data-icon="bulb"></i>随桌教练</h2><button class="toggle on" role="switch" aria-checked="true" aria-label="教练提示" id="toggle" onclick="toggleHelp()"></button></div><div id="help" aria-live="polite"></div></section>
+<section class="panel history"><div class="row"><h2><i data-icon="clock"></i>行动记录</h2><button onclick="fullLog()">查看全部 ›</button></div><div id="events"></div></section>
+</aside></main>
+<dialog id="modal"><div class="row"><h2 id="title"></h2><button class="close" aria-label="关闭" onclick="$('modal').close()">×</button></div><div id="content"></div></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const paths={cards:'M10 3h10v16H10z M7 6 2 8l4 13 4-1 M15 8v6m-2-3h4',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14',reset:'M3 5v6h6 M3 11a9 9 0 1 1 2 7',bulb:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4M12 13V9l2-2M12 9l-2-2',clock:'M3 4v6h6 M3 10a9 9 0 1 1 1 7 M12 7v5l4 2'}
+document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[el.dataset.icon]+'"/></svg>')
+function avatar(i){return '<svg class="avatar" viewBox="0 0 64 64">'+(i===1?
+'<circle cx="32" cy="32" r="32" fill="#f8c58d"/><path fill="#c65125" d="M10 34 7 7l22 12h7L57 7l-3 27"/><path fill="#733020" d="m14 27-3-14 13 9m26 5 3-14-13 9"/><path fill="#ec742e" d="M5 40Q12 15 32 16T59 40L32 59Z"/><path fill="#fff4d9" d="M4 38q18-6 28 10 10-16 28-10L32 60Z"/><path fill="#392522" d="M27 45q5-3 10 0l-5 6Z"/><g fill="#36201e"><ellipse cx="21" cy="34" rx="2.6" ry="3.7"/><ellipse cx="43" cy="34" rx="2.6" ry="3.7"/></g>':
+'<circle cx="32" cy="32" r="32" fill="#a6cdec"/><g fill="#1c2836"><circle cx="14" cy="19" r="10"/><circle cx="50" cy="19" r="10"/></g><ellipse cx="32" cy="36" rx="26" ry="23" fill="#fffdf4"/><g fill="#21303d"><ellipse cx="20" cy="34" rx="7" ry="10" transform="rotate(32 20 34)"/><ellipse cx="44" cy="34" rx="7" ry="10" transform="rotate(-32 44 34)"/><ellipse cx="32" cy="43" rx="4" ry="3"/></g><g fill="white"><circle cx="22" cy="32" r="2"/><circle cx="42" cy="32" r="2"/></g><path d="M28 47q4 5 8 0" stroke="#21303d" stroke-width="1.5" fill="none"/>')+'</svg>'}
+const faces='--23456789TJQKA', suits='♠♥♦♣',labels=['高牌','一对','两对','三条','顺子','同花','葫芦','四条','同花顺','皇家同花顺']
+const rank=c=>faces.indexOf(c[0]), face=n=>n===10?'10':faces[n]
+function cmp(a,b){for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]-b[i];return 0}
+function score(cards){
+ const freq={}
+ cards.forEach(c=>freq[rank(c)]=(freq[rank(c)]||0)+1)
+ let r=Object.keys(freq).map(Number).sort((a,b)=>freq[b]-freq[a]||b-a)
+ const flush=cards.every(c=>c[1]===cards[0][1])
+ const straight=r.length===5&&(r[0]-r[4]===4?r[0]:r.join()==='14,5,4,3,2'?5:0)
+ if(straight&&flush)return [straight===14?9:8,straight]
+ if(freq[r[0]]===4)return [7,...r]
+ if(freq[r[0]]===3&&freq[r[1]]===2)return [6,...r]
+ if(flush)return [5,...r]
+ if(straight)return [4,straight]
+ return [freq[r[0]]===3?3:freq[r[0]]===2?(freq[r[1]]===2?2:1):0,...r]
+}
+function best(cards){
+ let s=null,chosen
+ function choose(start,a){
+  if(a.length===5){let v=score(a);if(!s||cmp(v,s)>0){s=v;chosen=a}return}
+  for(let i=start;i<=cards.length-5+a.length;i++)choose(i+1,[...a,cards[i]])
+ }
+ choose(0,[])
+ return {s,cards:chosen.sort((a,b)=>rank(b)-rank(a)),name:labels[s[0]]}
+}
+function card(c,hot=false){return '<div class="card '+('♥♦'.includes(c[1])?'red ':'')+(hot?'hot':'')+'"><span>'+face(rank(c))+'<i>'+c[1]+'</i></span><strong>'+c[1]+'</strong></div>'}
+function hand(cards){return '<div class="hand">'+cards.map(c=>card(c)).join('')+'</div>'}
+const names=['你','小狐','阿宝'],stages=['翻牌前','翻牌','转牌','河牌'],pos=['庄家','小盲','大盲'],coin='<i class="coin"></i>',chip='<i class="pile"></i>',dealer='<span class="dealer" title="庄家按钮">D</span>'
+let no=0,d,p,stage,board,deck,high,minRaise,pending,actor,logs,timer,ending,guide=true,lesson,raises
+const live=()=>p.filter(a=>!a.fold),pot=()=>p.reduce((sum,a)=>sum+1000-a.stack,0),due=i=>high-p[i].bet,limit=i=>p[i].stack+p[i].bet
+function eventLog(i,msg){logs.push([i,msg])}
+function pay(i,to){const a=p[i];a.stack-=to-a.bet;a.bet=to}
+function start(tutorial=false){
+ clearTimeout(timer);no++;lesson=tutorial;d=tutorial?0:(no-1)%3;stage=0;board=[];high=minRaise=10;raises=0;ending=null;logs=[]
+ deck=[...suits].flatMap(s=>[...faces.slice(2)].map(f=>f+s))
+ for(let i=51;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+ if(lesson)deck='A♠ K♠ Q♣ K♣ 9♥ 9♦ K♦ 7♠ 2♠ 7♥ 4♠'.split(' ')
+ p=names.map((name,i)=>({i,name,h:deck.splice(0,2),bet:0,stack:1000,fold:false,role:(i-d+3)%3}))
+ eventLog(-1,lesson?'翻牌前 · 教学局':'翻牌前')
+ for(let j=1;j<=2;j++){let i=(d+j)%3;pay(i,j*5);eventLog(i,'下'+pos[j]+'注'+' '+j*5)}
+ pending=new Set([0,1,2]);advance(d)
+}
+function advance(from){
+ if(live().length===1)return finish(false)
+ if(!pending.size){
+  if(stage===3)return finish(true)
+  if(live().every(a=>!a.stack)){actor=-1;render();return}
+  return street()
+ }
+ actor=from%3;while(!pending.has(actor))actor=(actor+1)%3
+ render()
+ if(actor!==0)timer=setTimeout(bot,p[0].fold?210:650)
+}
+function street(){
+ stage++;board.push(...deck.splice(0,stage===1?3:1))
+ eventLog(-1,stages[stage]+' · '+board.slice(stage===1?0:-1).map(c=>c.replace('T','10')).join(' '))
+ p.forEach(a=>a.bet=0);high=raises=0;minRaise=10
+ pending=new Set(live().filter(a=>a.stack).map(a=>a.i))
+ advance(d+1)
+}
+function move(type,to){
+ let i=actor,a=p[i],cost=due(i),msg
+ pending.delete(i)
+ if(type==='fold'){a.fold=true;msg='弃牌'}
+ else if(type==='raise'){
+  to=Math.min(limit(i),Math.max(high+minRaise,Math.round(to)))
+  minRaise=Math.max(minRaise,to-high);high=to;pay(i,to);raises++
+  pending=new Set(live().filter(b=>b.i!==i&&b.stack).map(b=>b.i))
+  msg=(!a.stack?'全下至 ':raises===1&&stage?'下注 ':'加注至 ')+to
+ }else{pay(i,high);msg=cost?'跟注 '+cost+(!a.stack?'（全下）':''):'过牌'}
+ eventLog(i,msg);advance(i+1)
+}
+function bot(){
+ let i=actor,a=p[i],cost=due(i),r=Math.random(),[x,y]=a.h.map(rank)
+ let power=stage?best([...a.h,...board]).s[0]:(x===y?2:Math.max(x,y)>=12?1:0)
+ if(lesson){
+  if(!cost&&stage===2&&i===1&&!raises&&limit(i)>=20)return move('raise',20)
+  if(cost>180&&i===2)return move('fold')
+  return move('call')
+ }
+ let pressure=cost/(pot()+cost)
+ if(cost&&(power<2&&r<pressure*(power?1.12:1.93)||power===2&&pressure>.36&&r<.26))return move('fold')
+ if(raises<1&&limit(i)>high&&Math.random()<(power>=3?.68:power===2?.39:power?.18:.08))
+  return move('raise',high+Math.max(stage?10:20,5*Math.round(pot()/10)))
+ move('call')
+}
+function finish(show){
+ actor=-2
+ if(show)live().forEach(a=>a.result=best([...board,...a.h]))
+ let ranked=live().sort((a,b)=>cmp(b.result.s,a.result.s))
+ let winners=ranked.filter(a=>!show||!cmp(a.result.s,ranked[0].result.s)).sort((a,b)=>(a.role+2)%3-(b.role+2)%3)
+ let total=pot()
+ winners.forEach((a,i)=>{a.gain=Math.floor(total/winners.length)+(i<total%winners.length?1:0);a.stack+=a.gain})
+ let title=winners.map(a=>a.name).join('、')+(winners.length>1?'平分底池':'赢得底池')
+ ending={total,winners,title,show};eventLog(-1,show?'摊牌':'本手结束')
+ winners.forEach(a=>eventLog(a.i,'获得 '+a.gain))
+ render()
+}
+function current(){
+ let a=p[0],[x,y]=a.h.map(rank)
+ if(a.fold)return '已弃牌'
+ if(stage)return best([...board,...a.h]).name
+ if(x===y)return '口袋对子 '+face(x)+face(y)
+ return face(Math.max(x,y))+face(Math.min(x,y))+(a.h[0][1]===a.h[1][1]?' 同花色':' 不同花色')
+}
+function stack(a){return '<span class="stack num">'+coin+a.stack.toLocaleString('en-US')+'</span>'}
+function seat(a){
+ return '<div id="opp'+a.i+'" class="opp '+(a.fold?'out':'')+'"><div class="seat" '+(actor===a.i?'style="border-color:var(--mint)"':'')+'>'+avatar(a.i)+'<div><b>'+a.name+'</b><span class="position">'+(a.fold?'弃牌':pos[a.role])+'</span>'+stack(a)+'</div></div><div class="fan">'+(a.result?a.h.map(c=>card(c,ending.winners[0].result.cards.includes(c))).join(''):'<div class="back"></div>'.repeat(2))+'</div>'+(!a.role?dealer:'')+'</div>'
+}
+function logHTML(){return logs.map(([i,msg])=>i<0?'<div class="street">'+msg+'</div>':'<div class="log '+(!i?'me':'')+'"><span class="line" style="--dot:'+['#68ebba','#f5b878','#92c2f5'][i]+'">'+names[i]+'</span><span>'+msg+'</span></div>').join('')}
+function render(){
+ $('num').textContent='第 '+String(no).padStart(2,'0')+' 手'
+ $('steps').innerHTML=stages.map((s,i)=>'<b class="'+(stage===i?'now':stage>i?'past':'')+'">'+s+'</b>').join('<i></i>')
+ let a=p[0],cost=due(0),total=ending?ending.total:pot(),hot=ending?.show?ending.winners[0].result.cards:[]
+ let bets=p.map((b,i)=>!ending&&b.bet&&!b.fold?'<div class="bet num '+['mine','left','right'][i]+'">'+chip+b.bet+'</div>':'').join('')
+ $('play').innerHTML=seat(p[1])+seat(p[2])+bets+
+ '<div class="pot"><span class="chips">'+chip.repeat(3)+'</span>底池 <b class="num">'+total+'</b></div>'+
+ '<div class="board">'+Array.from({length:5},(_,i)=>board[i]?card(board[i],hot.includes(board[i])):'<div class="slot">♠</div>').join('')+'</div>'+
+ '<div class="status">'+(ending&&ending.show?ending.winners[0].result.name+' · '+ending.winners.map(b=>b.name).join('、'):current())+'</div>'+
+ '<div class="hero '+(a.fold?'out':'')+'"><div class="fan">'+a.h.map(c=>card(c,hot.includes(c))).join('')+'</div>'+(!d?dealer:'')+'</div>'+
+ '<div class="heroInfo"><b>你</b><span class="position">'+pos[a.role]+'</span><span class="divider"></span>'+stack(a)+'</div>'
+ let wait=actor!==0?' disabled':'',canRaise=limit(0)>high
+ let msg=ending?ending.title:actor===-1?'已全下，继续发牌':actor?names[actor]+' 思考中…':'轮到你行动'
+ let info=ending?'净收益 '+(a.stack>1000?'+':'')+(a.stack-1000):actor===0?(cost?'需跟注 <b style="color:white">'+cost+'</b>':'可以免费过牌'):actor===-1?'无需再下注':a.fold?'观战中':'等待对手行动'
+ $('actions').innerHTML='<div class="row"><span class="line turn">'+msg+'</span><span class="sub">'+info+'</span></div><div class="act">'+(ending?
+ '<button class="fold" style="color:white" onclick="review()">本手复盘</button><button class="primary" onclick="start()">下一手 →</button>':actor===-1?
+ '<button class="primary" onclick="street()">发'+stages[stage+1]+' →</button>':
+ '<button class="fold" onclick="move(\'fold\')"'+wait+'>弃牌</button><button class="primary" onclick="move(\'call\')"'+wait+'>'+(cost?'跟注 '+cost:'过牌')+'</button><button class="raise" onclick="raiseMenu()"'+(canRaise?wait:' disabled')+'>'+(high?'加注':'下注')+' ＋</button>')+'</div>'
+ $('events').innerHTML=logHTML();coach();$('events').scrollTop=$('events').scrollHeight
+}
+function toggleHelp(){
+ guide=!guide;$('toggle').classList.toggle('on',guide);$('toggle').setAttribute('aria-checked',guide);coach()
+}
+function coach(){
+ if(!guide){$('help').innerHTML='';return}
+ const cost=due(0),a=p[0],h=a.h,flush=[...suits].find(s=>[...h,...board].filter(c=>c[1]===s).length===4)
+ let title,desc,tip
+ if(ending){
+  let w=ending.winners[0]
+  title=ending.title
+  desc=ending.show?'获胜牌型为 <b>'+w.result.name+'</b>。金框标出一组获胜的五张牌。'+(a.result&&!a.gain?'你的最佳牌型为 <b>'+a.result.name+'</b>。':''):'其他人都已弃牌，最后留在牌局的人直接拿走底池，无需亮牌。'
+  tip=lesson&&a.result?'你用 A♠ K♠ 和公共牌中的三张黑桃组成同花。同花大于两对。':'点「本手复盘」查看底池归属和行动过程。下一手会重新发放 1,000 筹码。'
+ }else if(a.fold){
+  title='你已退出本手';desc='已投入的筹码留在底池里。你可以观察剩余玩家如何行动。';tip='弃牌后，即使公共牌让你凑成强牌，你也不能再赢得底池。'
+ }else{
+  title=lesson?['先看你的两张底牌','你有一对 K，还能听同花','公共牌配对了','你凑成了 A 高同花'][stage]:['认识你的起手牌','三张公共牌亮出','第四张公共牌亮出','最后一张公共牌亮出'][stage]
+  desc=lesson?['你拿到了 <b>A♠ K♠</b>，两张同花色的大牌。小盲和大盲已分别投入 5 和 10，你在庄家位，翻牌前先行动。','手里的 K♠ 和桌上的 K♦ 组成<b>一对</b>。现在共有四张黑桃，再来一张黑桃就能组成同花。','两张 7 配合你的一对 K，组成<b>两对</b>。还剩最后一张公共牌，留意能否凑齐五张黑桃。','4♠ 让你凑齐了五张黑桃。七张牌中只取最强五张，所以现在用<b>同花</b>比牌。'][stage]:!stage?
+  '你的底牌是 <b>'+current()+'</b>。你坐在'+pos[a.role]+'位。三人桌翻牌前由庄家先行动，大盲最后行动。':
+  '你的最佳牌型是 <b>'+current()+'</b>。'+(stage===3?'可以用 0、1 或 2 张底牌，与公共牌组成最强的五张。':flush?'已有四张'+flush+'，再来一张这个花色就能凑出同花。':'从底牌和公共牌中选最强的五张。翻牌后由庄家左侧仍在局中的玩家先行动。')
+  if(actor===-1)tip='剩余玩家都已全下。逐张看完剩下的公共牌，再比较最佳五张。'
+  else if(actor!==0)tip='等对手行动。所有未弃牌的玩家都行动过且本轮投入相同时，本轮结束。'
+  else if(cost)tip=lesson&&!stage?'试试「跟注 10」，补齐大盲的金额，看看翻牌。你也可以加注，让对手付出更多筹码才能继续。': '本轮最高投入 '+high+'，你已下 '+a.bet+'，跟注还需 '+cost+'。'+(lesson?'试试跟注，继续看牌。':'弃牌可以放弃争夺底池，保留剩余筹码。')
+  else tip=stage===3?'没人下注时可以过牌看摊牌，也可以下注争取让较弱的牌跟注。':'试试「过牌」，不用再付筹码。若之后有人下注，行动会回到你这里。'
+ }
+ $('help').innerHTML='<div class="lesson">'+(ending?'本手小结':(lesson?'教学局 · ':'')+stages[stage])+'</div><h3>'+title+'</h3><p>'+desc+'</p><div class="tip"><b>'+(ending?'复盘提示':'教练提示')+'</b>　'+tip+'</div>'
+}
+function popup(t,html){$('title').textContent=t;$('content').innerHTML=html;$('modal').showModal();$('modal').scrollTop=0}
+$('modal').onclick=e=>{const r=$('modal').getBoundingClientRect();if(e.target===$('modal')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))$('modal').close()}
+function fullLog(){popup('第 '+no+' 手 · 行动记录',logHTML())}
+function resetMenu(){
+ popup('重新开始练习','<p>当前这手牌会结束，手数重新计算。你可以重玩固定牌面的教学局，或直接开始随机对局。</p><div class="act"><button class="fold" style="color:white" onclick="restart(false)">随机发牌</button><button class="primary" onclick="restart(true)">重玩教学局</button></div>')
+}
+function restart(t){$('modal').close();no=0;if(t&&!guide)toggleHelp();start(t)}
+function raiseMenu(){
+ let max=limit(0),min=Math.min(max,high+minRaise),word=high?'加注到':'下注',base=pot()+due(0)
+ popup(word+'多少？','<p>金额指本轮累计投入，包含你已下的 '+p[0].bet+'。'+(min<high+minRaise?'余下筹码只够全下。':'最低'+word+' '+min+'。')+'</p><div class="row"><b>'+word+'</b><input type="number" aria-label="投入总额" id="amount" min="'+min+'" max="'+max+'" value="'+min+'"></div><input aria-label="调整金额" type="range" min="'+min+'" max="'+max+'" value="'+min+'" id="slider"><div class="line presets">'+['最小','半池','满池','全下'].map((x,i)=>'<button onclick="setAmount('+[min,high+Math.round(base/2),high+base,max][i]+')">'+x+'</button>').join('')+'</div><p>半池和满池按跟注后的底池计算，自动限制在合法范围内。</p><button class="primary wide" id="confirm"></button>')
+ $('slider').oninput=e=>setAmount(e.target.value)
+ $('amount').oninput=e=>{if(e.target.checkValidity()&&e.target.value!=='')setAmount(e.target.value);else{$('confirm').disabled=true;$('confirm').textContent='请输入 '+min+' 至 '+max+' 的整数'}}
+ $('confirm').onclick=()=>{$('modal').close();move('raise',Number($('amount').value))}
+ setAmount(min)
+}
+function setAmount(n){
+ let el=$('slider');el.value=n;$('amount').value=el.value;$('confirm').disabled=false
+ $('confirm').textContent=(el.value===el.max?'确认全下':high?'确认加注':'确认下注')+' · 再投入 '+(el.value-p[0].bet)
+}
+function compareHands(){
+ if(!ending.show)return '其他人都已弃牌，最后一位玩家直接获得底池。'
+ const w=ending.winners[0],v=w.result.s
+ let lines=ending.winners.length>1?['赢家的最佳五张点数相同，平分底池。花色不分大小。']:[]
+ for(let a of live()){
+  if(a.gain)continue
+  const t=a.result.s
+  if(v[0]!==t[0])lines.push(w.name+'的'+w.result.name+'大于'+a.name+'的'+a.result.name+'。')
+  else{
+   const j=v.findIndex((n,i)=>n!==t[i])
+   const rule=[[],['对子'],['大对','小对'],['三条'],['顺子顶张'],[],['三条','对子'],['四条'],['顺子顶张']][v[0]]
+   const key=rule[j-1]||([0,5].includes(v[0])?'第 '+j+' 张牌':'第 '+(j-rule.length)+' 张踢脚牌')
+   lines.push(w.name+'和'+a.name+'都是'+a.result.name+'，比到'+key+'，'+w.name+'的 '+face(v[j])+' 大于'+a.name+'的 '+face(t[j])+'。')
+  }
+ }
+ return lines.join('<br>')
+}
+function review(){
+ popup('第 '+no+' 手 · '+ending.title,'<p>底池 '+ending.total+'　你的净收益 '+(p[0].stack-1000)+'</p>'+p.map(a=>'<div class="detail"><b>'+a.name+' · '+(a.fold?'已弃牌':a.result?.name||'未摊牌')+'</b>'+((a.i===0||a.result)?hand(a.h):'')+'<span>'+(a.gain?'获得 '+a.gain:'')+'</span>'+(a.result?'<p>最佳五张</p>'+hand(a.result.cards):'')+'</div>').join('')+'<p>'+compareHands()+'</p><button class="primary wide" onclick="ranks()">查看牌型大小</button>'+logHTML())
+}
+function ranks(){
+ let samples=['A♠ K♠ Q♠ J♠ T♠','9♥ 8♥ 7♥ 6♥ 5♥','8♠ 8♦ 8♣ 8♥ K♣','Q♠ Q♥ Q♦ 6♥ 6♠','A♦ J♦ 9♦ 6♦ 4♦','8♣ 7♦ 6♥ 5♣ 4♥','5♣ 5♦ 5♠ Q♥ 2♣','J♥ J♣ 7♦ 7♠ A♥','T♦ T♠ 9♣ 6♣ 2♥','A♥ Q♠ 9♦ 6♥ 3♣']
+ let notes=['同花色的 A、K、Q、J、10','同花色且连续','四张同点数','三条加一对','五张同花色','五张点数连续','三张同点数','两个对子','两张同点数','以上都没有']
+ popup('牌型速查 · 从强到弱',samples.map((s,i)=>'<div class="rank row"><div><b>'+labels[9-i]+'</b><small>'+notes[i]+'</small></div>'+hand(s.split(' '))+'</div>').join('')+'<p>皇家同花顺是最大的同花顺。A 可作最大或最小，A 2 3 4 5 是最小顺子，Q K A 2 3 不算。花色不分大小。</p><p>同类牌先比主要组合，再依次比剩余单牌（踢脚牌）。两对先比大对，再比小对，最后比单牌。葫芦先比三条，再比对子。同花和高牌从最大一张逐张比。顺子只比最高点。</p>')
+}
+function rules(){
+ popup('三人无限注德州扑克','<h3>怎样获胜？</h3><p>让其他人都弃牌，或在摊牌时组成最强的五张牌。每人有两张私人底牌，桌面最多发五张共享的公共牌。可以只用公共牌。平手平分底池，零头从庄家左侧首位赢家起顺序分配。</p><h3>庄家和盲注</h3><p>D 标记庄家，每手顺时针移动。左侧两人依次强制投入小盲 5 和大盲 10，计入本轮下注。底池是大家投入的全部筹码。</p><h3>四轮下注</h3><p>① 翻牌前发底牌，从大盲左侧开始。<br>② 翻牌发三张公共牌。<br>③ 转牌发第四张。<br>④ 河牌发第五张，本轮结束后摊牌。<br>翻牌起每轮从庄家左侧还在局中的第一人开始。所有人都过牌或跟齐且完成行动后，进入下一阶段。有人加注则要再回应。</p><h3>轮到你时</h3><p><b>弃牌</b>　放弃本手，已投入的筹码不退。<br><b>过牌</b>　无需补筹码时，让下一位行动。<br><b>跟注</b>　补齐与本轮最高投入的差额。<br><b>下注</b>　主动投入，本桌最少 10。<br><b>加注</b>　提高本轮金额。最少增加上次完整下注或加注的增量。例如从 10 加到 30，下次至少加到 50。<br><b>全下</b>　投入剩余筹码，可不足最低加注额。跟齐全下后直接发完公共牌。</p><h3>练习设置</h3><p>每手每人重置为 1,000 虚拟筹码，无真实货币。教学局的牌和对手行为预设，之后每手随机洗牌，两位电脑按简单规则行动。右上角的重置按钮可重玩或跳过教学。</p><button class="primary wide" onclick="ranks()">查看牌型大小</button>')
+}
+start(true)
+</script></body></html>
